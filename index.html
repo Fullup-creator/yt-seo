@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="YT SEO">
+<meta name="theme-color" content="#0f0f0f">
+<meta name="description" content="YouTube SEO Optimizatör - Video başlığı, açıklama ve etiket analizi">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.svg">
+<title>YT SEO Optimizatör</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --accent: #ff4444;
+    --accent2: #ff6b35;
+    --green: #3ecf8e;
+    --yellow: #f5a623;
+    --red: #ff4444;
+    --safe-top: env(safe-area-inset-top, 44px);
+    --safe-bottom: env(safe-area-inset-bottom, 34px);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,15,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: calc(var(--safe-top) + 12px) 20px 14px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-icon svg { width: 18px; height: 18px; fill: white; }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .score-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    transition: all 0.3s;
+  }
+
+  .score-badge.active { color: var(--text); border-color: var(--accent); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    padding: 12px 20px 0;
+    gap: 4px;
+    border-bottom: 0.5px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: calc(var(--safe-top) + 58px);
+    z-index: 99;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 9px 4px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .tab.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+  }
+
+  /* Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 20px 20px calc(var(--safe-bottom) + 80px);
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Section */
+  .section { margin-bottom: 20px; }
+
+  .label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .label-count {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  input[type=text], textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+    -webkit-appearance: none;
+  }
+
+  input[type=text]:focus, textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface2);
+  }
+
+  textarea { min-height: 110px; }
+
+  /* Tags */
+  .tag-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 52px;
+    transition: border-color 0.2s;
+  }
+
+  .tag-wrap:focus-within { border-color: var(--accent); }
+
+  .tag {
+    background: rgba(255,68,68,0.15);
+    border: 1px solid rgba(255,68,68,0.3);
+    color: #ff8080;
+    border-radius: 20px;
+    padding: 4px 10px 4px 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tag-del {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255,68,68,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .tag-input {
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    flex: 1;
+    min-width: 120px;
+    padding: 4px 0;
+  }
+
+  .tag-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* Analyze Button */
+  .btn-analyze {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 14px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 8px;
+    -webkit-appearance: none;
+  }
+
+  .btn-analyze:active { transform: scale(0.98); opacity: 0.9; }
+
+  /* Results Page */
+  .score-ring-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px;
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+
+  .ring-svg { flex-shrink: 0; }
+
+  .score-info-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .score-info-text p {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Check items */
+  .checks { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+
+  .check {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid;
+  }
+
+  .check.pass { background: rgba(62,207,142,0.07); border-color: rgba(62,207,142,0.2); }
+  .check.warn { background: rgba(245,166,35,0.07); border-color: rgba(245,166,35,0.2); }
+  .check.fail { background: rgba(255,68,68,0.07); border-color: rgba(255,68,68,0.2); }
+
+  .check-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .pass .check-icon { background: rgba(62,207,142,0.2); color: var(--green); }
+  .warn .check-icon { background: rgba(245,166,35,0.2); color: var(--yellow); }
+  .fail .check-icon { background: rgba(255,68,68,0.2); color: var(--red); }
+
+  .check-body strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 2px;
+  }
+
+  .check-body span { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+  /* Suggestions */
+  .sug-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .sug-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .sug-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .sug-list li {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ccc;
+  }
+
+  .sug-arrow {
+    color: var(--accent);
+    font-size: 14px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* AI Suggest Page */
+  .ai-form { display: flex; flex-direction: column; gap: 16px; }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 40px 14px 16px;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+
+  .select-arrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 12px;
+  }
+
+  .btn-ai {
+    width: 100%;
+    padding: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    -webkit-appearance: none;
+  }
+
+  .btn-ai:active { transform: scale(0.98); }
+  .btn-ai.loading { opacity: 0.6; pointer-events: none; }
+
+  .ai-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: none;
+  }
+
+  .ai-result.visible { display: block; }
+
+  .ai-result-section { margin-bottom: 16px; }
+  .ai-result-section:last-child { margin-bottom: 0; }
+
+  .ai-result-section h4 {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+
+  .ai-result-section p {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .ai-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ddd;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .ai-option:last-child { margin-bottom: 0; }
+  .ai-option:active { border-color: var(--accent); }
+
+  .copy-icon {
+    font-size: 14px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .copied-toast {
+    position: fixed;
+    bottom: calc(var(--safe-bottom) + 90px);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--green);
+    color: #000;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 10px 20px;
+    border-radius: 30px;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 999;
+  }
+
+  .copied-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; line-height: 1.6; }
+
+  /* Divider */
+  .divider {
+    height: 0.5px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  /* Info cards */
+  .info-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .info-card .val {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .info-card .val.green { color: var(--green); }
+  .info-card .val.yellow { color: var(--yellow); }
+  .info-card .val.red { color: var(--red); }
+
+  .info-card .lbl { font-size: 11px; color: var(--muted); }
+
+  /* Bottom nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(15,15,15,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 0.5px solid var(--border);
+    padding: 10px 0 calc(var(--safe-bottom) + 4px);
+    display: flex;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 0;
+    color: var(--muted);
+    transition: color 0.2s;
+    user-select: none;
+  }
+
+  .nav-item.active { color: var(--accent); }
+
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item span { font-size: 10px; font-weight: 500; }
+
+  /* Scrollbar hide */
+  .content::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.77a4.85 4.85 0 01-1.01-.08z"/></svg>
+        </div>
+        <div class="logo-text">YT <span>SEO</span></div>
+      </div>
+      <div class="score-badge" id="header-score">— puan</div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- PAGE: Analiz -->
+    <div class="page active" id="page-analyze">
+      <div class="section">
+        <div class="label">
+          Video Başlığı
+          <span class="label-count" id="title-count">0/100</span>
+        </div>
+        <input type="text" id="vid-title" maxlength="100"
+          placeholder="Başlığı buraya yazın..."
+          oninput="updateCount('vid-title','title-count',100)" />
+      </div>
+
+      <div class="section">
+        <div class="label">
+          Açıklama
+          <span class="label-count" id="desc-count">0/5000</span>
+        </div>
+        <textarea id="vid-desc" maxlength="5000"
+          placeholder="Video açıklaması..."
+          oninput="updateCount('vid-desc','desc-count',5000)"></textarea>
+      </div>
+
+      <div class="section">
+        <div class="label">
+          Etiketler
+          <span class="label-count" id="tag-count">0/15</span>
+        </div>
+        <div class="tag-wrap" id="tag-wrap" onclick="document.getElementById('tag-input').focus()">
+          <input class="tag-input" id="tag-input" placeholder="Etiket yazıp virgül veya Enter'a basın..." />
+        </div>
+        <p class="tag-hint">İdeal: 8–15 etiket</p>
+      </div>
+
+      <div class="section">
+        <div class="label">Hedef Anahtar Kelime</div>
+        <input type="text" id="vid-keyword" placeholder="Örn: gothic metal music" />
+      </div>
+
+      <button class="btn-analyze" onclick="doAnalyze()">Analiz Et →</button>
+    </div>
+
+    <!-- PAGE: Sonuç -->
+    <div class="page" id="page-result">
+      <div id="result-empty" class="empty-state">
+        <div class="icon">📊</div>
+        <p>Önce Analiz sekmesine geçip<br>video bilgilerini doldurun.</p>
+      </div>
+      <div id="result-content" style="display:none">
+        <div class="score-ring-wrap">
+          <svg class="ring-svg" width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+            <circle id="ring-arc" cx="40" cy="40" r="33" fill="none" stroke="#ff4444" stroke-width="8"
+              stroke-linecap="round" stroke-dasharray="207.3" stroke-dashoffset="207.3"
+              transform="rotate(-90 40 40)" style="transition: stroke-dashoffset 0.8s ease, stroke 0.4s"/>
+            <text id="ring-num" x="40" y="45" text-anchor="middle" font-size="18" font-weight="700"
+              fill="#f0f0f0" font-family="Syne, sans-serif">0</text>
+          </svg>
+          <div class="score-info-text">
+            <h2 id="score-label">—</h2>
+            <p id="score-desc">—</p>
+          </div>
+        </div>
+
+        <div class="info-row">
+          <div class="info-card">
+            <div class="val" id="stat-title-len">—</div>
+            <div class="lbl">Başlık karakteri</div>
+          </div>
+          <div class="info-card">
+            <div class="val" id="stat-tag-count">—</div>
+            <div class="lbl">Etiket sayısı</div>
+          </div>
+        </div>
+
+        <div class="checks" id="check-list"></div>
+
+        <div class="sug-card" id="sug-card" style="display:none">
+          <h3>Öneriler</h3>
+          <ul class="sug-list" id="sug-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: AI Öneri -->
+    <div class="page" id="page-ai">
+      <div class="ai-form">
+        <div class="section" style="margin-bottom:0">
+          <div class="label">Tür / Genre</div>
+          <div class="select-wrap">
+            <select id="ai-genre">
+              <option value="Norse/Viking Folk">Norse / Viking Folk</option>
+              <option value="Gothic Rock / Dark Metal">Gothic Rock / Dark Metal</option>
+              <option value="Cinematic Epic Music">Cinematic Epic Music</option>
+              <option value="Medieval Folk">Medieval Folk</option>
+              <option value="Pagan/Dark Folk">Pagan / Dark Folk</option>
+              <option value="Symphonic Metal">Symphonic Metal</option>
+              <option value="Ambient/Atmospheric">Ambient / Atmospheric</option>
+              <option value="War Chant / Battle Music">War Chant / Battle Music</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <div class="section" style="margin-bottom:0">
+          <div class="label">Konu / Tema</div>
+          <input type="text" id="ai-topic" placeholder="Örn: Lagertha, shield-maiden, savaş..." />
+        </div>
+
+        <div class="section" style="margin-bottom:0">
+          <div class="label">Vokal</div>
+          <div class="select-wrap">
+            <select id="ai-vocal">
+              <option value="İngilizce vokal">İngilizce vokal</option>
+              <option value="Old Norse vokal">Old Norse vokal</option>
+              <option value="Karma (İngilizce + Old Norse)">Karma (İngilizce + Old Norse)</option>
+              <option value="Enstrümantal (vokal yok)">Enstrümantal (vokal yok)</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <div class="section" style="margin-bottom:0">
+          <div class="label">Hedef Kitle</div>
+          <div class="select-wrap">
+            <select id="ai-audience">
+              <option value="Hepsi (geniş kitle)">Hepsi (geniş kitle)</option>
+              <option value="Norse mitolojisi hayranları">Norse mitolojisi hayranları</option>
+              <option value="Folk müzik dinleyicileri">Folk müzik dinleyicileri</option>
+              <option value="Oyun / film müziği severler">Oyun / film müziği severler</option>
+              <option value="Tarih meraklıları">Tarih meraklıları</option>
+              <option value="Metal / rock dinleyicileri">Metal / rock dinleyicileri</option>
+            </select>
+            <span class="select-arrow">▾</span>
+          </div>
+        </div>
+
+        <button class="btn-ai" id="ai-btn" onclick="generateAI()">
+          ✦ AI ile Başlık & Açıklama Üret
+        </button>
+
+        <div class="ai-result" id="ai-result">
+          <div class="ai-result-section" id="ai-titles-wrap">
+            <h4>Önerilen Başlıklar</h4>
+            <div id="ai-titles"></div>
+          </div>
+          <div class="divider"></div>
+          <div class="ai-result-section" id="ai-desc-wrap">
+            <h4>Açıklama Şablonu</h4>
+            <div class="ai-option" id="ai-desc-text" onclick="copyText(this)">
+              <span id="ai-desc-content"></span>
+              <span class="copy-icon">⎘</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="ai-result-section">
+            <h4>Önerilen Etiketler</h4>
+            <div class="ai-option" id="ai-tags-text" onclick="copyText(this)">
+              <span id="ai-tags-content"></span>
+              <span class="copy-icon">⎘</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-analyze" onclick="switchTab('analyze')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+      </svg>
+      <span>Analiz</span>
+    </div>
+    <div class="nav-item" id="nav-result" onclick="switchTab('result')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M18 20V10M12 20V4M6 20v-6"/>
+      </svg>
+      <span>Sonuç</span>
+    </div>
+    <div class="nav-item" id="nav-ai" onclick="switchTab('ai')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      <span>AI Öneri</span>
+    </div>
+  </nav>
+
+  <div class="copied-toast" id="toast">Kopyalandı ✓</div>
+</div>
+
+<script>
+// ── Tags ──────────────────────────────────────────────
+const tags = [];
+const tagInput = document.getElementById('tag-input');
+
+tagInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    addTag(tagInput.value.replace(/,/g,'').trim());
+  }
+});
+
+tagInput.addEventListener('blur', () => {
+  const v = tagInput.value.replace(/,/g,'').trim();
+  if (v) addTag(v);
+});
+
+function addTag(v) {
+  if (!v || tags.includes(v) || tags.length >= 15) return;
+  tags.push(v);
+  tagInput.value = '';
+  renderTags();
+  document.getElementById('tag-count').textContent = tags.length + '/15';
+}
+
+function removeTag(i) {
+  tags.splice(i, 1);
+  renderTags();
+  document.getElementById('tag-count').textContent = tags.length + '/15';
+}
+
+function renderTags() {
+  document.querySelectorAll('.tag').forEach(t => t.remove());
+  const wrap = document.getElementById('tag-wrap');
+  tags.forEach((t, i) => {
+    const el = document.createElement('div');
+    el.className = 'tag';
+    el.innerHTML = `${t}<span class="tag-del" onclick="removeTag(${i})">×</span>`;
+    wrap.insertBefore(el, tagInput);
+  });
+}
+
+// ── Char counter ──────────────────────────────────────
+function updateCount(id, countId, max) {
+  const len = document.getElementById(id).value.length;
+  document.getElementById(countId).textContent = len + '/' + max;
+}
+
+// ── Tab switch ────────────────────────────────────────
+function switchTab(tab) {
+  ['analyze','result','ai'].forEach(t => {
+    document.getElementById('page-' + t).classList.toggle('active', t === tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  document.querySelector('.content').scrollTo(0, 0);
+}
+
+// ── Analyze ───────────────────────────────────────────
+let lastScore = null;
+
+function doAnalyze() {
+  const title = document.getElementById('vid-title').value.trim();
+  const desc = document.getElementById('vid-desc').value.trim();
+  const keyword = document.getElementById('vid-keyword').value.trim().toLowerCase();
+
+  if (!title) { alert('Lütfen video başlığını girin.'); return; }
+
+  const checks = [], suggestions = [];
+  let score = 0;
+
+  // Title length
+  if (title.length >= 40 && title.length <= 70) {
+    checks.push({ s:'pass', t:'Başlık uzunluğu ideal', d: title.length + ' karakter (40–70 arası)' });
+    score += 20;
+  } else if (title.length >= 20) {
+    checks.push({ s:'warn', t:'Başlık uzunluğu iyileştirilebilir', d: title.length + ' karakter — 40–70 önerilir' });
+    suggestions.push('Başlığı 40–70 karakter arasında tutun');
+    score += 10;
+  } else {
+    checks.push({ s:'fail', t:'Başlık çok kısa', d: title.length + ' karakter — en az 20 gerekli' });
+    suggestions.push('Başlığı daha açıklayıcı yapın (40–70 karakter)');
+  }
+
+  // Keyword in title
+  if (keyword && title.toLowerCase().includes(keyword)) {
+    checks.push({ s:'pass', t:'Anahtar kelime başlıkta var', d:'"' + keyword + '" başlıkta bulundu' });
+    score += 25;
+  } else if (keyword) {
+    checks.push({ s:'fail', t:'Anahtar kelime başlıkta yok', d:'"' + keyword + '" başlığa eklenmelidir' });
+    suggestions.push('Anahtar kelimeyi ("' + keyword + '") başlığın başına yakın ekleyin');
+  } else {
+    checks.push({ s:'warn', t:'Hedef anahtar kelime girilmedi', d:'SEO için anahtar kelime kritik önem taşır' });
+    suggestions.push('Hedef anahtar kelime alanını doldurun');
+    score += 5;
+  }
+
+  // Description
+  if (desc.length >= 250) {
+    checks.push({ s:'pass', t:'Açıklama yeterince detaylı', d: desc.length + ' karakter — ideal' });
+    score += 20;
+  } else if (desc.length >= 100) {
+    checks.push({ s:'warn', t:'Açıklama kısa', d: desc.length + ' karakter — 250+ önerilir' });
+    suggestions.push('Açıklamayı en az 250 karaktere çıkarın');
+    score += 8;
+  } else {
+    checks.push({ s:'fail', t:'Açıklama boş veya çok kısa', d:'Açıklama SEO için kritik' });
+    suggestions.push('En az 300 kelime açıklama yazın, anahtar kelimenizi ilk 2 cümlede kullanın');
+  }
+
+  // Keyword in desc
+  if (keyword && desc.toLowerCase().includes(keyword)) {
+    checks.push({ s:'pass', t:'Anahtar kelime açıklamada geçiyor', d:'İlk paragrafta olması daha iyi' });
+    score += 15;
+  } else if (keyword && desc.length > 0) {
+    checks.push({ s:'warn', t:'Anahtar kelime açıklamada yok', d:'"' + keyword + '" açıklamaya da ekleyin' });
+    suggestions.push('Açıklamanın ilk 2 cümlesine anahtar kelimenizi ekleyin');
+    score += 3;
+  }
+
+  // Tags
+  if (tags.length >= 8) {
+    checks.push({ s:'pass', t:'Etiket sayısı ideal', d: tags.length + ' etiket — 8–15 arası' });
+    score += 15;
+  } else if (tags.length >= 3) {
+    checks.push({ s:'warn', t:'Daha fazla etiket ekleyin', d: tags.length + ' etiket — 8–15 önerilir' });
+    suggestions.push('8–15 arası alakalı etiket ekleyin');
+    score += 6;
+  } else {
+    checks.push({ s:'fail', t:'Etiket sayısı yetersiz', d: tags.length + ' etiket — en az 8 ekleyin' });
+    suggestions.push('Geniş ve spesifik etiketler ekleyin (8–15 arası)');
+  }
+
+  // First tag = keyword
+  if (keyword && tags.length > 0 && tags[0].toLowerCase().includes(keyword)) {
+    checks.push({ s:'pass', t:'İlk etiket anahtar kelime içeriyor', d:'YouTube ilk etikete özel önem verir' });
+    score += 5;
+  } else if (keyword && tags.length > 0) {
+    checks.push({ s:'warn', t:'İlk etiket anahtar kelime değil', d:'İlk etiketinizi anahtar kelime yapın' });
+    suggestions.push('İlk etiketinizi hedef anahtar kelimeniz olarak ayarlayın');
+  }
+
+  score = Math.min(score, 100);
+  lastScore = score;
+
+  // Render results
+  renderResults(score, checks, suggestions, title.length, tags.length);
+  switchTab('result');
+}
+
+function renderResults(score, checks, suggestions, titleLen, tagCount) {
+  document.getElementById('result-empty').style.display = 'none';
+  document.getElementById('result-content').style.display = 'block';
+
+  // Score ring
+  const arc = document.getElementById('ring-arc');
+  const circumference = 207.3;
+  setTimeout(() => {
+    arc.style.strokeDashoffset = circumference - (score / 100) * circumference;
+    arc.style.stroke = score >= 75 ? '#3ecf8e' : score >= 45 ? '#f5a623' : '#ff4444';
+  }, 60);
+  document.getElementById('ring-num').textContent = score;
+
+  // Label
+  let label, desc;
+  if (score >= 75) { label = 'Güçlü SEO 🟢'; desc = 'Videonuz aramada iyi performans gösterebilir.'; }
+  else if (score >= 45) { label = 'Orta SEO 🟡'; desc = 'Birkaç iyileştirmeyle sıralamayı yükseltebilirsiniz.'; }
+  else { label = 'Zayıf SEO 🔴'; desc = 'Önerileri uygulayarak görünürlüğü artırın.'; }
+
+  document.getElementById('score-label').textContent = label;
+  document.getElementById('score-desc').textContent = desc;
+
+  // Stats
+  const tl = document.getElementById('stat-title-len');
+  tl.textContent = titleLen;
+  tl.className = 'val ' + (titleLen >= 40 && titleLen <= 70 ? 'green' : titleLen >= 20 ? 'yellow' : 'red');
+
+  const tc = document.getElementById('stat-tag-count');
+  tc.textContent = tagCount;
+  tc.className = 'val ' + (tagCount >= 8 ? 'green' : tagCount >= 3 ? 'yellow' : 'red');
+
+  // Header badge
+  const badge = document.getElementById('header-score');
+  badge.textContent = score + ' puan';
+  badge.classList.add('active');
+
+  // Checks
+  const icons = { pass: '✓', warn: '!', fail: '×' };
+  const list = document.getElementById('check-list');
+  list.innerHTML = '';
+  checks.forEach(c => {
+    const el = document.createElement('div');
+    el.className = 'check ' + c.s;
+    el.innerHTML = `<div class="check-icon">${icons[c.s]}</div><div class="check-body"><strong>${c.t}</strong><span>${c.d}</span></div>`;
+    list.appendChild(el);
+  });
+
+  // Suggestions
+  const sugCard = document.getElementById('sug-card');
+  if (suggestions.length > 0) {
+    sugCard.style.display = 'block';
+    const ul = document.getElementById('sug-list');
+    ul.innerHTML = '';
+    suggestions.forEach(s => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="sug-arrow">→</span><span>${s}</span>`;
+      ul.appendChild(li);
+    });
+  } else {
+    sugCard.style.display = 'none';
+  }
+}
+
+// ── AI Generate ───────────────────────────────────────
+async function generateAI() {
+  const genre = document.getElementById('ai-genre').value;
+  const topic = document.getElementById('ai-topic').value.trim() || 'genel';
+  const vocal = document.getElementById('ai-vocal').value;
+  const audience = document.getElementById('ai-audience').value;
+
+  const btn = document.getElementById('ai-btn');
+  btn.classList.add('loading');
+  btn.innerHTML = '<span class="spinner"></span>Üretiliyor...';
+
+  const prompt = `Sen bir YouTube SEO uzmanısın. Aşağıdaki bilgilere göre Türkçe SEO önerileri üret:
+
+Tür: ${genre}
+Konu/Tema: ${topic}
+Vokal: ${vocal}
+Hedef kitle: ${audience}
+
+Şu JSON formatında yanıt ver (başka hiçbir şey yazma):
+{
+  "titles": [
+    "Başlık seçeneği 1 (50-70 karakter, anahtar kelime içermeli)",
+    "Başlık seçeneği 2 (50-70 karakter, farklı açı)",
+    "Başlık seçeneği 3 (50-70 karakter, farklı açı)"
+  ],
+  "description": "300+ karakterlik video açıklaması. İlk cümlede anahtar kelime geçmeli. Müzik hakkında bilgi, ilgili sanatçılar ve abonelik çağrısı içermeli.",
+  "tags": "etiket1, etiket2, etiket3, etiket4, etiket5, etiket6, etiket7, etiket8, etiket9, etiket10, etiket11, etiket12, etiket13"
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content.map(i => i.text || '').join('');
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    // Render
+    const titlesDiv = document.getElementById('ai-titles');
+    titlesDiv.innerHTML = '';
+    parsed.titles.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'ai-option';
+      div.onclick = () => copyText(div);
+      div.innerHTML = `<span>${t}</span><span class="copy-icon">⎘</span>`;
+      titlesDiv.appendChild(div);
+    });
+
+    document.getElementById('ai-desc-content').textContent = parsed.description;
+    document.getElementById('ai-tags-content').textContent = parsed.tags;
+
+    document.getElementById('ai-result').classList.add('visible');
+  } catch(e) {
+    alert('AI önerisi alınamadı. Lütfen tekrar deneyin.');
+  } finally {
+    btn.classList.remove('loading');
+    btn.innerHTML = '✦ AI ile Başlık & Açıklama Üret';
+  }
+}
+
+// ── Copy ──────────────────────────────────────────────
+function copyText(el) {
+  const text = el.querySelector('span:first-child').textContent;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(showToast);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast();
+  }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+</script>
+</body>
+</html>
